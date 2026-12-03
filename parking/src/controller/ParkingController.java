@@ -22,7 +22,7 @@ public class ParkingController {
    * 
    * @throws IllegalArgumentException if duration is less than or equal to 0
    */
-  public double calculateFee(ParkingSlot.ZoneType zoneType, int durationHours, boolean usePlug) {
+  public double calculateFee(ParkingSlot.ZoneType zoneType, double durationHours, boolean usePlug) {
     if (durationHours <= 0) {
       throw new IllegalArgumentException("Duration must be greater than zero hours.");
     }
@@ -56,7 +56,7 @@ public class ParkingController {
    * @throws IllegalStateException if slot is not empty
    * @throws IllegalArgumentException if duration is greater than the slot's max duration hours
    */
-  public Ticket issueTicket(Vehicle vehicle, ParkingSlot slot, int durationHours) {
+  public Ticket issueTicket(Vehicle vehicle, ParkingSlot slot, double durationHours) {
     if (slot.getState() != ParkingSlot.SlotState.empty) {
       throw new IllegalStateException("Parking slot is not available.");
     }
@@ -90,7 +90,7 @@ public class ParkingController {
     }
 
     ParkingSlot slot = ticket.getSlot();
-    int newTotalDuration = ticket.getDurationHours() + additionalHours;
+    double newTotalDuration = ticket.getDurationHours() + additionalHours;
 
     if (newTotalDuration > slot.getMaxDurationHours()) {
       throw new IllegalArgumentException("Extension exceeds maximum allowable duration for zone.");

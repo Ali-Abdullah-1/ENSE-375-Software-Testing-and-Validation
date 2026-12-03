@@ -13,7 +13,7 @@ public class Ticket {
   private final Vehicle vehicle;
   private final ParkingSlot slot;
   private final LocalDateTime startTime;
-  private int durationHours;
+  private double durationHours;
   private double calculatedFee;
 
   /**
@@ -25,7 +25,7 @@ public class Ticket {
    * @param durationHours initial parking duration in hours
    * @param calculatedFee initial calculated parking fee in dollars
    */
-  public Ticket(String ticketId, Vehicle vehicle, ParkingSlot slot, int durationHours, double calculatedFee) {
+  public Ticket(String ticketId, Vehicle vehicle, ParkingSlot slot, double durationHours, double calculatedFee) {
     this.ticketId = ticketId;
     this.vehicle = vehicle;
     this.slot = slot;
@@ -75,7 +75,7 @@ public class Ticket {
    *
    * @return duration in hours
    */
-  public int getDurationHours() {
+  public double getDurationHours() {
     return durationHours;
   }
 
@@ -84,7 +84,7 @@ public class Ticket {
    *
    * @param durationHours the new duration in hours
    */
-  public void setDurationHours(int durationHours) {
+  public void setDurationHours(double durationHours) {
     this.durationHours = durationHours;
   }
 

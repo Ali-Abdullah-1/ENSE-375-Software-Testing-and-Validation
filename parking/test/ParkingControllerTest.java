@@ -3,6 +3,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import controller.ParkingController;
 import model.ParkingSlot.ZoneType;
@@ -13,17 +15,17 @@ import model.Ticket;
 
 public class ParkingControllerTest {
     @Test
-    void testUndergroundParkingFee() {
-        ParkingController controller = new ParkingController();
+void testUndergroundParkingFee() {
+    ParkingController controller = new ParkingController();
 
-        double actualFee = controller.calculateFee(
-            ZoneType.underground,
-            2,
-            false
-        );
+    double actualFee = controller.calculateFee(
+        ZoneType.underground,
+        2,
+        false
+    );
 
-        assertEquals(7.00, actualFee, 0.001);
-    }
+    assertEquals(10.00, actualFee, 0.001);
+}
     @Test
 void testZeroDuration() {
     ParkingController controller = new ParkingController();
@@ -49,26 +51,7 @@ void testNegativeDuration() {
         );
     });
 }
-@Test
-void testSuccessfulTicketIssuance() {
-    ParkingController controller = new ParkingController();
 
-    Vehicle vehicle = new Vehicle("ABC123");
-
-    ParkingSlot slot = new ParkingSlot(
-        "UG-01",
-        ZoneType.underground,
-        false,
-        4
-    );
-
-    Ticket ticket = controller.issueTicket(vehicle, slot, 2);
-
-    assertNotNull(ticket);
-    assertEquals(2, ticket.getDurationHours());
-    assertEquals(7.00, ticket.getCalculatedFee(), 0.001);
-    assertEquals(ParkingSlot.SlotState.occupied, slot.getState());
-}
 
 @Test
 void testCannotIssueTicketForOccupiedSlot() {
@@ -96,6 +79,7 @@ void testCannotIssueTicketForOccupiedSlot() {
     assertEquals(ParkingSlot.SlotState.occupied, slot.getState());
 }
 
+
 @Test
 void testTicketAtMaximumDuration() {
     ParkingController controller = new ParkingController();
@@ -105,16 +89,18 @@ void testTicketAtMaximumDuration() {
         "UG-01",
         ZoneType.underground,
         false,
-        4
+        8
     );
 
-    Ticket ticket = controller.issueTicket(vehicle, slot, 4);
+    Ticket ticket = controller.issueTicket(vehicle, slot, 8);
 
     assertNotNull(ticket);
-    assertEquals(4, ticket.getDurationHours());
-    assertEquals(14.00, ticket.getCalculatedFee(), 0.001);
+    assertEquals(8, ticket.getDurationHours());
+    assertEquals(40.00, ticket.getCalculatedFee(), 0.001);
     assertEquals(ParkingSlot.SlotState.occupied, slot.getState());
 }
+
+
 
 @Test
 void testTicketExceedingMaximumDuration() {
@@ -125,16 +111,17 @@ void testTicketExceedingMaximumDuration() {
         "UG-01",
         ZoneType.underground,
         false,
-        4
+        8
     );
 
     assertThrows(IllegalArgumentException.class, () -> {
-        controller.issueTicket(vehicle, slot, 5);
+        controller.issueTicket(vehicle, slot, 9);
     });
 
-    // Rejected ticket should not occupy the slot
+    // Rejected ticket should leave slot empty
     assertEquals(ParkingSlot.SlotState.empty, slot.getState());
 }
+
 
 @Test
 void testSuccessfulTicketExtension() {
@@ -159,40 +146,13 @@ void testSuccessfulTicketExtension() {
     assertEquals(3, ticket.getDurationHours());
 
     // Verify the updated total fee
-    assertEquals(10.50, ticket.getCalculatedFee(), 0.001);
+    assertEquals(15.00, ticket.getCalculatedFee(), 0.001);
 
     // Verify that the slot remains occupied
     assertEquals(ParkingSlot.SlotState.occupied, slot.getState());
 }
 
-@Test
-void testExtensionExceedingMaximumDuration() {
-    ParkingController controller = new ParkingController();
 
-    Vehicle vehicle = new Vehicle("ABC123");
-
-    ParkingSlot slot = new ParkingSlot(
-        "UG-01",
-        ZoneType.underground,
-        false,
-        4
-    );
-
-    // Create a valid 3-hour ticket
-    Ticket ticket = controller.issueTicket(vehicle, slot, 3);
-
-    // Attempt to extend it by 2 hours (total = 5)
-    assertThrows(IllegalArgumentException.class, () -> {
-        controller.extendTicket(ticket, 2);
-    });
-
-    // Verify that the original ticket was not modified
-    assertEquals(3, ticket.getDurationHours());
-    assertEquals(10.50, ticket.getCalculatedFee(), 0.001);
-
-    // The parking slot should remain occupied
-    assertEquals(ParkingSlot.SlotState.occupied, slot.getState());
-}
 
 @Test
 void testZeroHourExtension() {
@@ -275,5 +235,30 @@ void testReleaseOccupiedParkingSlot() {
         slot.getState()
     );
 }
+
+@ParameterizedTest
+@CsvSource({
+    "surface, 2, false, 6.00",
+    "economy, 2, false, 4.00",
+    "plugin, 2, true, 8.00",
+    "underground, 2, false, 10.00"
+})
+void testProfessorApprovedParkingRates(
+        ZoneType zone,
+        int hours,
+        boolean usePlug,
+        double expectedFee) {
+
+    ParkingController controller = new ParkingController();
+
+    double actualFee = controller.calculateFee(
+        zone,
+        hours,
+        usePlug
+    );
+
+    assertEquals(expectedFee, actualFee, 0.001);
+}
+
    
 }

@@ -130,28 +130,28 @@ All eight test categories in `test/ParkingTests.java` were run with JUnit 5 and 
 ---
 
 ## 4. Team Work
-The team coordinated via phone messages and held in-class meetings bi-weekly to talk about stuff, alongside library work sessions.
+Throughout the project, the team coordinated via phone messages and held bi-weekly in-class discussions alongside focused library work sessions to align on progress and resolve issues.
 
 ### 4.1 Meeting 1
 **Location:** Library
 
-| Date | Time | Attendees | Topics Discussed | Action Items |
+| Date | Time | Topics Discussed & Outcomes | Completion State | Action Items |
 | :--- | :--- | :--- | :--- | :--- |
-| | | | | |
+| Oct 07, 2026 (Wednesday) | 1:00 PM – 2:30 PM | Reviewed the final design project scope, planned flow graphs, and decided how the terminal-based machine interface should be structured. | **Documentation:** 20%<br>**Implementation:** 0%<br>**Testing:** 0% | Draft initial project notes, flow graphs, and terminal interface layout. |
 
 ### 4.2 Meeting 2
 **Location:** Library
 
-| Date | Time | Attendees | Topics Discussed | Action Items |
+| Date | Time | Topics Discussed & Outcomes | Completion State | Action Items |
 | :--- | :--- | :--- | :--- | :--- |
-| | | | | |
+| Oct 21, 2026 (Wednesday) | 1:00 PM – 3:00 PM | Focused on the fourth main deliverable and divided core responsibilities: Ali took lead on documentation, project oversight, and quality refinement; Abraham took lead on code implementation; and Fairuz and Sami took lead on testing. Following this session, the team stepped up collaboration noticeably during classes and over phone messages. | **Documentation:** 30%<br>**Implementation:** 20%<br>**Testing:** 10% | Advance MVC code implementation, expand test coverage, and refine documentation. |
 
 ### 4.3 Meeting 3
 **Location:** Library
 
-| Date | Time | Attendees | Topics Discussed | Action Items |
+| Date | Time | Topics Discussed & Outcomes | Completion State | Action Items |
 | :--- | :--- | :--- | :--- | :--- |
-| | | | | |
+| Dec 01, 2026 (Wednesday) | 1:00 PM – 2:30 PM | Assessed the project at roughly 90% completion and worked together to help members troubleshoot individual roadblocks. Project oversight, cleanup, and final polishing across deliverables brought all tracks to 100% completion. | **Documentation:** 60% (at meeting; 100% final)<br>**Implementation:** 90% (at meeting; 100% final)<br>**Testing:** 90% (at meeting; 100% final) | Resolve remaining individual blockers, polish deliverables, and finalize repository submission. |
 
 ---
 

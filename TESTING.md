@@ -45,7 +45,7 @@ Checks combinations of **Zone Type**, **Slot State** (empty, occupied, reserved)
 ### State Transition Testing
 Follows how a parking slot changes state over time:
 * **Empty $\rightarrow$ Occupied** when a ticket is issued.
-* **Remains Occupied** if someone tries to book an already occupied slot or extends an active ticket.
+* **Remains Occupied** if someone tries to extend an active ticket or if someone tries to park in an already occupied lot because more than one vehicle can use the same parking lot (It is not limited to number of slots).
 * **Occupied $\rightarrow$ Empty** when the slot is released.
 
 ### Use Case Testing

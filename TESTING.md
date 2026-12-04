@@ -4,7 +4,7 @@
 The Universal Smart Parking Billing System (SPBS) helps drivers find and pay for parking across campus lots while allowing flexible session extensions and clear billing receipts. Because drivers rely on accurate hourly pricing, valid time limits, and reliable slot availability, testing focuses on making sure core parking behaviors work predictably across normal and edge conditions. All test cases are organized in `test/ParkingTests.java` and executed using JUnit 5.
 
 ## 2. Scope & Key Rules Verified
-Testing covers the main billing and parking workflows across zone rates ($3/hr Standard, $2/hr Economy, $4/hr Plug-in, $5/hr Underground), plug usage rules, duration rules (0.5h minimum, 8.0h initial cap, and extensions), slot status changes, and receipt details.
+Testing covers the main billing and parking workflows across zone rates ($3/hr Standard, $2/hr Economy, $4/hr Plug-in, $5/hr Underground), plug usage rules, duration rules (0.5h minimum, 8.0h initial maximum, and extensions), slot status changes, and receipt details.
 
 ## 3. Test Categories, Paths & Flows
 

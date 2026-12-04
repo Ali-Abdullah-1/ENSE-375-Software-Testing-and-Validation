@@ -151,7 +151,9 @@ Throughout the project, the team coordinated via phone messages and held bi-week
 
 | Date | Time | Topics Discussed & Outcomes | Completion State | Action Items |
 | :--- | :--- | :--- | :--- | :--- |
-| Dec 01, 2026 (Wednesday) | 1:00 PM – 2:30 PM | Assessed the project at roughly 90% completion and worked together to help members troubleshoot individual roadblocks. Project oversight, cleanup, and final polishing across deliverables brought all tracks to 100% completion. | **Documentation:** 60% (at meeting; 100% final)<br>**Implementation:** 90% (at meeting; 100% final)<br>**Testing:** 90% (at meeting; 100% final) | Resolve remaining individual blockers, polish deliverables, and finalize repository submission. |
+| Dec 01, 2026 (Wednesday) | 1:00 PM – 2:30 PM | Assessed the project at roughly 90% completion and worked together to help members troubleshoot individual roadblocks, with continued project oversight, cleanup, and polishing across deliverables. | **Documentation:** 60%<br>**Implementation:** 90%<br>**Testing:** 90% | Resolve remaining individual blockers, polish deliverables, and finalize repository submission. |
+
+After the third meeting, the team continued collaborating over phone messages to get to 100% of each task.
 
 ---
 

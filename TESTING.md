@@ -1,4 +1,4 @@
-# Testing — Universal Smart Parking Billing System (SPBS)
+# Testing — Smart Parking Billing System (SPBS)
 
 ## 1. Introduction & Project Context
 The Universal Smart Parking Billing System (SPBS) helps drivers find and pay for parking across campus lots while allowing flexible session extensions and clear billing receipts. Because drivers rely on accurate hourly pricing, valid time limits, and reliable slot availability, testing focuses on making sure core parking behaviors work predictably across normal and edge conditions. All test cases are organized in `test/ParkingTests.java` and executed using JUnit 5.

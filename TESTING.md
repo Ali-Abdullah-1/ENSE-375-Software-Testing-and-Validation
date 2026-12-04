@@ -1,7 +1,7 @@
 # Testing — Smart Parking Billing System (SPBS)
 
 ## 1. Introduction & Project Context
-The Universal Smart Parking Billing System (SPBS) helps drivers find and pay for parking across campus lots while allowing flexible session extensions and clear billing receipts. Because drivers rely on accurate hourly pricing, valid time limits, and reliable slot availability, testing focuses on making sure core parking behaviors work predictably across normal and edge conditions. All test cases are organized in `SmartParkingBillingSystem/test/ParkingTests.java` and executed using JUnit 5.
+The Smart Parking Billing System (SPBS) helps drivers find and pay for parking across campus lots while allowing flexible session extensions and clear billing receipts. Because drivers rely on accurate hourly pricing, valid time limits, and reliable slot availability, testing focuses on making sure core parking behaviors work predictably across normal and edge conditions. All test cases are organized in `SmartParkingBillingSystem/test/ParkingTests.java` and executed using JUnit 5.
 
 ## 2. Scope & Key Rules Verified
 Testing covers the main billing and parking workflows across zone rates ($3/hr Standard, $2/hr Economy, $4/hr Plug-in, $5/hr Underground), plug usage rules, duration rules (0.5h minimum, 8.0h initial maximum, and extensions), slot status changes, and receipt details.
@@ -43,9 +43,9 @@ Checks combinations of **Zone Type**, **Slot State** (empty, occupied, reserved)
 * **Invalid combinations:** Occupied or reserved slot, zero duration, or over-limit initial duration $\rightarrow$ action rejected.
 
 ### State Transition Testing
-Follows how a parking slot changes state over time:
+Follows how a parking slot changes state across ticket actions:
 * **Empty $\rightarrow$ Occupied** when a ticket is issued.
-* **Remains Occupied** if someone tries to extend an active ticket or if someone tries to park in an already occupied lot because more than one vehicle can use the same parking lot (It is not limited to number of slots).
+* **Remains Occupied** when a duplicate ticket attempt is rejected or an active ticket is extended (with updated duration).
 * **Occupied $\rightarrow$ Empty** when the slot is released.
 
 ### Use Case Testing

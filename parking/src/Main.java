@@ -11,15 +11,15 @@ import view.TerminalView;
 /**
  * Entry point and interactive command-line interface for the Smart Parking
  * Billing System. Connects user terminal input to the controller and
- * view layers while maintaining in-memory parking slots and active tickets.
+ * view layers while maintaining active parking tickets.
  */
 public class Main {
   // Single shared scanner for System.in so closing it only happens on application exit
   private static final Scanner scanner = new Scanner(System.in);
-  private static final List<ParkingSlot> slots = new ArrayList<>();
   private static final List<Ticket> activeTickets = new ArrayList<>();
   private static final TerminalView view = new TerminalView();
   private static final ParkingController controller = new ParkingController();
+  private static int lotTicketCounter = 1;
 
   /**
    * Starts the terminal application and runs the main menu loop until exit.
@@ -27,7 +27,6 @@ public class Main {
    * @param args command-line arguments (unused)
    */
   public static void main(String[] args) {
-    initializeSlots();
     view.displayWelcomeBanner();
 
     boolean running = true;
@@ -37,7 +36,7 @@ public class Main {
       System.out.println("==========================================");
       System.out.println("1. Issue a New Parking Ticket");
       System.out.println("2. Extend an Existing Ticket (By Plate)");
-      System.out.println("3. View All Parking Slots & Statuses");
+      System.out.println("3. View Parking Lots & Rates");
       System.out.println("4. Exit System");
       System.out.print("Choose an option (1-4): ");
 
@@ -46,10 +45,10 @@ public class Main {
       switch (choice) {
         case "1" -> issueNewTicket();
         case "2" -> extendTicketByPlate();
-        case "3" -> viewAllSlots();
+        case "3" -> viewAllLots();
         case "4" -> {
           running = false;
-          System.out.println("\nExiting Smart Parking Billing System. Goodbye!");
+          System.out.println("\nExiting Smart Parking Billing System. Goodbye!\n");
         }
         default -> view.displayError("Invalid menu choice. Please select an option between 1 and 4.");
       }
@@ -59,31 +58,8 @@ public class Main {
   }
 
   /**
-   * Populates the parking facility with predefined slots across underground,
-   * surface, economy, and plug-in zones with zone-specific maximum durations.
-   */
-  private static void initializeSlots() {
-    // Underground: protected from weather, no electrical plug-ins (max 4h)
-    for (int i = 1; i <= 6; i++) {
-      slots.add(new ParkingSlot(String.format("UG-%02d", i), ZoneType.underground, false, 4));
-    }
-    // Surface lot (max 8h)
-    for (int i = 1; i <= 8; i++) {
-      slots.add(new ParkingSlot(String.format("SF-%02d", i), ZoneType.surface, false, 8));
-    }
-    // Economy outer lot (max 12h)
-    for (int i = 1; i <= 10; i++) {
-      slots.add(new ParkingSlot(String.format("EC-%02d", i), ZoneType.economy, false, 12));
-    }
-    // Dedicated plug-in stalls (max 6h)
-    for (int i = 1; i <= 6; i++) {
-      slots.add(new ParkingSlot(String.format("PL-%02d", i), ZoneType.plugin, true, 6));
-    }
-  }
-
-  /**
-   * Prompts the user for a license plate, parking slot, and duration, then issues
-   * a ticket through {@link ParkingController} and displays the receipt.
+   * Prompts the user for a license plate, parking lot type, and duration option,
+   * then issues a ticket through {@link ParkingController} and displays the receipt.
    */
   private static void issueNewTicket() {
     try {
@@ -91,28 +67,27 @@ public class Main {
       String plateInput = scanner.nextLine();
       Vehicle vehicle = new Vehicle(plateInput);
 
-      System.out.println("\n--- Parking Slots ---");
-      for (int i = 0; i < slots.size(); i++) {
-        ParkingSlot s = slots.get(i);
-        System.out.println((i + 1) + ". ID: " + s.getSlotId() +
-                           " | Zone: " + s.getZoneType() +
-                           " | Plug-in: " + (s.hasElectricalPlug() ? "Yes" : "No") +
-                           " | Max Dur: " + s.getMaxDurationHours() + "h" +
-                           " | Status: " + s.getState());
-      }
+      System.out.println("\n--- Select Parking Lot Type ---\n");
+      System.out.println("1. Standard");
+      System.out.println("2. Economy (Distant)");
+      System.out.println("3. Plug-in");
+      System.out.println("4. Underground");
+      System.out.print("Choose lot type (1-4): ");
 
-      System.out.print("Select slot number (1-" + slots.size() + "): ");
-      // Convert 1-based user menu selection to 0-based list index
-      int slotIdx = Integer.parseInt(scanner.nextLine().trim()) - 1;
-      if (slotIdx < 0 || slotIdx >= slots.size()) {
-        throw new IllegalArgumentException("Invalid slot selection index.");
-      }
-      ParkingSlot selectedSlot = slots.get(slotIdx);
+      String lotChoice = scanner.nextLine().trim();
+      ZoneType selectedZone = switch (lotChoice) {
+        case "1" -> ZoneType.surface;
+        case "2" -> ZoneType.economy;
+        case "3" -> ZoneType.plugin;
+        case "4" -> ZoneType.underground;
+        default -> throw new IllegalArgumentException("Invalid parking lot selection. Please choose 1-4.");
+      };
 
-      System.out.print("Enter parking duration in hours: ");
-      int duration = Integer.parseInt(scanner.nextLine().trim());
+      ParkingSlot assignedLotSlot = createLotReference(selectedZone);
+      double duration = promptDurationSelection(assignedLotSlot);
 
-      Ticket ticket = controller.issueTicket(vehicle, selectedSlot, duration);
+      Ticket ticket = controller.issueTicket(vehicle, assignedLotSlot, duration);
+      activeTickets.removeIf(t -> t.getVehicle().getLicensePlate().equalsIgnoreCase(vehicle.getLicensePlate()));
       activeTickets.add(ticket);
       view.displayReceipt(ticket);
 
@@ -125,7 +100,8 @@ public class Main {
 
   /**
    * Looks up an active ticket by license plate to support cross-zone extensions
-   * without scanning through a long list of active tickets, then adds hours if valid.
+   * with no upper duration limit, then prints the updated receipt showing initial
+   * and extension amounts paid and parked times.
    */
   private static void extendTicketByPlate() {
     if (activeTickets.isEmpty()) {
@@ -151,12 +127,9 @@ public class Main {
       }
 
       System.out.println("Found active ticket [" + matchedTicket.getTicketId() + "] " +
-                         "in slot [" + matchedTicket.getSlot().getSlotId() + "] " +
-                         "(Current duration: " + matchedTicket.getDurationHours() + "h, " +
-                         "Max allowed: " + matchedTicket.getSlot().getMaxDurationHours() + "h).");
+                         "(Current duration: " + formatHours(matchedTicket.getDurationHours()) + ").");
 
-      System.out.print("Enter additional hours to add: ");
-      int addHours = Integer.parseInt(scanner.nextLine().trim());
+      double addHours = promptDurationSelection(matchedTicket.getSlot());
 
       controller.extendTicket(matchedTicket, addHours);
       System.out.println("\n[SUCCESS] Ticket extended successfully!");
@@ -170,17 +143,54 @@ public class Main {
   }
 
   /**
-   * Prints the current zone, plug-in availability, maximum duration, and state
-   * for every parking slot in the system.
+   * Displays durations from 0.5 hours to 8 hours in 0.5-hour increments along
+   * with the exact price for the selected lot, and returns the chosen duration.
    */
-  private static void viewAllSlots() {
-    System.out.println("\n--- CURRENT PARKING SLOTS STATUS ---");
-    for (ParkingSlot s : slots) {
-      System.out.println("Slot ID: " + s.getSlotId() +
-                         " | Zone: " + s.getZoneType() +
-                         " | Plug-in: " + (s.hasElectricalPlug() ? "Yes" : "No") +
-                         " | Max Limit: " + s.getMaxDurationHours() + "h" +
-                         " | Status: " + s.getState());
+  private static double promptDurationSelection(ParkingSlot slot) {
+    System.out.println("\n--- Select Duration ---\n");
+    for (int i = 1; i <= 16; i++) {
+      double hours = i * 0.5;
+      double price = controller.calculateFee(slot.getZoneType(), hours, slot.hasElectricalPlug());
+      System.out.println(i + ". " + formatHours(hours) + " ($" + String.format("%.2f", price) + ")");
     }
+    System.out.print("Select duration option (1-16): ");
+    int option = Integer.parseInt(scanner.nextLine().trim());
+    if (option < 1 || option > 16) {
+      throw new IllegalArgumentException("Invalid duration option. Please select between 1 and 16.");
+    }
+    return option * 0.5;
+  }
+
+  /**
+   * Creates an un-capped lot reference object for the selected parking lot type.
+   */
+  private static ParkingSlot createLotReference(ZoneType zoneType) {
+    String prefix = switch (zoneType) {
+      case surface -> "ST";
+      case economy -> "EC";
+      case plugin -> "PL";
+      case underground -> "UG";
+    };
+    boolean hasPlug = (zoneType == ZoneType.plugin);
+    return new ParkingSlot(String.format("%s-%03d", prefix, lotTicketCounter++), zoneType, hasPlug, 8);
+  }
+
+  private static String formatHours(double hours) {
+    if (hours == (long) hours) {
+      long whole = (long) hours;
+      return whole + (whole == 1 ? " hour" : " hours");
+    }
+    return hours + " hours";
+  }
+
+  /**
+   * Prints the available parking lot categories, hourly rates, and duration limits.
+   */
+  private static void viewAllLots() {
+    System.out.println("\n--- PARKING LOTS & RATES ---\n");
+    System.out.println("1. Standard (3.00$ per hour) - Min 0.5 hours to Max 8 hours");
+    System.out.println("2. Economy (2.00$ per hour) - Min 0.5 hours to Max 8 hours");
+    System.out.println("3. Plug-in (4.00$ per hour) - Min 0.5 hours to Max 8 hours");
+    System.out.println("4. Underground (5.00$ per hour) - Min 0.5 hours to Max 8 hours");
   }
 }
